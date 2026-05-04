@@ -1,0 +1,1385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Starhouse - Cinema Booking</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@300;400;500;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Sans+JP:wght@300;400;500&display=swap"
+    rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a1018;
+      --ink-mid: #2e1f2c;
+      --ink-soft: #3d2a3a;
+      --vermillion: #c0392b;
+      --vermillion-bright: #e74c3c;
+      --vermillion-glow: rgba(192, 57, 43, 0.18);
+      --gold: #c9a84c;
+      --gold-light: #e8c97a;
+      --gold-pale: rgba(201, 168, 76, 0.12);
+      --jade: #2d7a5a;
+      --jade-light: #3da874;
+      --jade-pale: rgba(45, 122, 90, 0.15);
+      --indigo: #1e2a4a;
+      --indigo-mid: #2a3a66;
+      --indigo-light: #3d5080;
+      --parchment: #f5eed8;
+      --parchment-dim: #e8dfc0;
+      --mist: rgba(245, 238, 216, 0.06);
+      --mist-mid: rgba(245, 238, 216, 0.12);
+      --mist-high: rgba(245, 238, 216, 0.22);
+      --border-gold: rgba(201, 168, 76, 0.3);
+      --border-parchment: rgba(245, 238, 216, 0.15);
+      --shadow-deep: 0 20px 60px rgba(0, 0, 0, 0.5), 0 4px 16px rgba(0, 0, 0, 0.3);
+      --shadow-card: 0 8px 32px rgba(0, 0, 0, 0.35);
+      --font-display: 'Cormorant Garamond', 'Noto Serif JP', serif;
+      --font-body: 'Noto Sans JP', sans-serif;
+      --font-serif: 'Noto Serif JP', serif;
+      --radius: 4px;
+      --radius-md: 8px;
+      --radius-lg: 14px;
+      --seat-size: 32px;
+      --seat-gap: 6px;
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--ink); }
+    ::-webkit-scrollbar-thumb { background: var(--ink-soft); border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--gold-pale); }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--ink);
+      color: var(--parchment);
+      font-family: var(--font-body);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Background texture layers */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 50% 0%, #2e1a3a 0%, transparent 60%),
+        radial-gradient(ellipse 60% 40% at 80% 100%, #1a2840 0%, transparent 50%),
+        radial-gradient(ellipse 40% 30% at 0% 50%, rgba(192, 57, 43, 0.08) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Decorative clouds/mist at the edges */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(ellipse 200px 80px at 5% 30%, rgba(201, 168, 76, 0.04) 0%, transparent 100%),
+        radial-gradient(ellipse 300px 100px at 95% 70%, rgba(201, 168, 76, 0.03) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    #app {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+    }
+
+    /* -- Header  -- */
+    header {
+      text-align: center;
+      padding: 40px 20px 28px;
+      position: relative;
+    }
+
+    header::after {
+      content: '';
+      display: block;
+      width: 200px;
+      height: 1px;
+      margin: 18px auto 0;
+      background: linear-gradient(to right, transparent, var(--gold), transparent);
+    }
+
+    .header-ornament {
+      font-size: 11px;
+      letter-spacing: 4px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-family: var(--font-body);
+      font-weight: 300;
+      margin-bottom: 8px;
+      opacity: 0.8;
+    }
+
+    .header-title {
+      font-family: var(--font-display);
+      font-size: 42px;
+      font-weight: 300;
+      color: var(--parchment);
+      letter-spacing: 2px;
+      line-height: 1.1;
+    }
+
+    .header-title span {
+      color: var(--gold);
+      font-style: italic;
+    }
+
+    .header-subtitle {
+      font-size: 12px;
+      letter-spacing: 3px;
+      color: rgba(245, 238, 216, 0.45);
+      font-weight: 300;
+      margin-top: 6px;
+      text-transform: uppercase;
+    }
+
+    /* -- Nav tabs  -- */
+    .nav {
+      display: flex;
+      justify-content: center;
+      gap: 2px;
+      padding: 0 20px 32px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(245, 238, 216, 0.45);
+      font-family: var(--font-body);
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      padding: 10px 24px;
+      cursor: pointer;
+      position: relative;
+      transition: color 0.3s;
+      font-weight: 400;
+    }
+
+    .nav-btn::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      right: 50%;
+      height: 1px;
+      background: var(--gold);
+      transition: left 0.3s, right 0.3s;
+    }
+
+    .nav-btn:hover {
+      color: var(--parchment);
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .nav-btn.active::after {
+      left: 16px;
+      right: 16px;
+    }
+
+    /* -- Main container  -- */
+    .main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* -- Screens  -- */
+    .screen {
+      display: none;
+      animation: fadeUp 0.4s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* -- Section label  -- */
+    .section-label {
+      font-family: var(--font-display);
+      font-size: 13px;
+      letter-spacing: 3px;
+      color: var(--gold);
+      text-transform: uppercase;
+      font-weight: 400;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-label::before,
+    .section-label::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-gold);
+    }
+
+    /* -- Screening cards grid  -- */
+    .screening-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 16px;
+    }
+
+    .screening-card {
+      background: var(--mist);
+      border: 1px solid var(--border-parchment);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screening-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(to right, transparent, var(--vermillion), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .screening-card:hover {
+      background: var(--mist-mid);
+      border-color: var(--border-gold);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-card);
+    }
+
+    .screening-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-movie {
+      font-family: var(--font-display);
+      font-size: 20px;
+      font-weight: 500;
+      color: var(--parchment);
+      margin-bottom: 4px;
+      line-height: 1.2;
+    }
+
+    .card-meta {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      color: var(--gold);
+      text-transform: uppercase;
+      margin-bottom: 14px;
+      font-weight: 300;
+    }
+
+    .card-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .card-info-item {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius);
+      padding: 8px 10px;
+    }
+
+    .card-info-label {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      color: rgba(245, 238, 216, 0.4);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
+
+    .card-info-value {
+      font-size: 13px;
+      color: var(--parchment);
+      font-weight: 400;
+    }
+
+    .card-available {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-parchment);
+    }
+
+    .badge {
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-weight: 400;
+    }
+
+    .badge-jade {
+      background: var(--jade-pale);
+      color: var(--jade-light);
+      border: 1px solid rgba(45, 122, 90, 0.3);
+    }
+
+    .badge-vermillion {
+      background: var(--vermillion-glow);
+      color: #e88080;
+      border: 1px solid rgba(192, 57, 43, 0.3);
+    }
+
+    .badge-gold {
+      background: var(--gold-pale);
+      color: var(--gold);
+      border: 1px solid var(--border-gold);
+    }
+
+    .badge-indigo {
+      background: rgba(62, 80, 128, 0.25);
+      color: #8899cc;
+      border: 1px solid rgba(62, 80, 128, 0.4);
+    }
+
+    .price-tag {
+      font-family: var(--font-display);
+      font-size: 17px;
+      color: var(--gold-light);
+      font-weight: 400;
+    }
+
+    /* -- Seat map  -- */
+    .seat-map-wrapper {
+      background: var(--mist);
+      border: 1px solid var(--border-parchment);
+      border-radius: var(--radius-lg);
+      padding: 32px 24px 24px;
+      margin-bottom: 24px;
+    }
+
+    .screen-banner {
+      text-align: center;
+      margin-bottom: 32px;
+      position: relative;
+    }
+
+    .screen-banner::after {
+      content: 'SCREEN';
+      display: block;
+      font-size: 10px;
+      letter-spacing: 5px;
+      color: rgba(245, 238, 216, 0.3);
+      margin-top: 8px;
+    }
+
+    .screen-bar {
+      height: 4px;
+      background: linear-gradient(to right, transparent, var(--gold-light), var(--gold), var(--gold-light), transparent);
+      border-radius: 2px;
+      max-width: 320px;
+      margin: 0 auto;
+      opacity: 0.6;
+    }
+
+    .seat-grid {
+      display: flex;
+      flex-direction: column;
+      gap: var(--seat-gap);
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .seat-row {
+      display: flex;
+      align-items: center;
+      gap: var(--seat-gap);
+    }
+
+    .seat-row-label {
+      width: 20px;
+      text-align: right;
+      font-size: 11px;
+      color: rgba(245, 238, 216, 0.35);
+      font-weight: 300;
+      margin-right: 6px;
+      flex-shrink: 0;
+    }
+
+    .seat {
+      width: var(--seat-size);
+      height: var(--seat-size);
+      border-radius: 5px 5px 3px 3px;
+      border: 1px solid rgba(245, 238, 216, 0.2);
+      background: rgba(245, 238, 216, 0.06);
+      cursor: pointer;
+      font-size: 9px;
+      color: rgba(245, 238, 216, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .seat::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 10%;
+      right: 10%;
+      height: 3px;
+      background: rgba(245, 238, 216, 0.12);
+      border-radius: 0 0 3px 3px;
+    }
+
+    .seat:hover:not(.taken):not(.selected) {
+      background: rgba(245, 238, 216, 0.14);
+      border-color: var(--gold);
+      color: var(--gold-light);
+      transform: scale(1.08);
+    }
+
+    .seat.taken {
+      background: rgba(192, 57, 43, 0.15);
+      border-color: rgba(192, 57, 43, 0.35);
+      color: rgba(192, 57, 43, 0.5);
+      cursor: not-allowed;
+    }
+
+    .seat.taken::before {
+      background: rgba(192, 57, 43, 0.2);
+    }
+
+    .seat.selected {
+      background: rgba(201, 168, 76, 0.2);
+      border-color: var(--gold);
+      color: var(--gold);
+      transform: scale(1.1);
+      box-shadow: 0 0 12px rgba(201, 168, 76, 0.25);
+    }
+
+    .seat.selected::before {
+      background: rgba(201, 168, 76, 0.3);
+    }
+
+    .seat.vip {
+      background: rgba(30, 42, 74, 0.5);
+      border-color: rgba(62, 80, 128, 0.5);
+      color: #8899cc;
+    }
+
+    .seat.vip:hover:not(.taken):not(.selected) {
+      background: rgba(62, 80, 128, 0.3);
+      border-color: #6677bb;
+    }
+
+    .seat.wheelchair {
+      border-color: rgba(45, 122, 90, 0.5);
+      color: var(--jade-light);
+      background: rgba(45, 122, 90, 0.1);
+    }
+
+    .seat.wheelchair:hover:not(.taken) {
+      background: rgba(45, 122, 90, 0.2);
+      border-color: var(--jade-light);
+    }
+
+    /* Seat map legend */
+    .seat-legend {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-parchment);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      color: rgba(245, 238, 216, 0.5);
+    }
+
+    .legend-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid;
+    }
+
+    /* -- Booking flow stepper  -- */
+    .stepper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0;
+      margin-bottom: 36px;
+    }
+
+    .step {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      border: 1px solid rgba(245, 238, 216, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      color: rgba(245, 238, 216, 0.3);
+      transition: all 0.3s;
+      font-family: var(--font-body);
+    }
+
+    .step-name {
+      font-size: 11px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(245, 238, 216, 0.3);
+      transition: all 0.3s;
+      white-space: nowrap;
+    }
+
+    .step.active .step-num {
+      border-color: var(--gold);
+      background: var(--gold-pale);
+      color: var(--gold);
+    }
+
+    .step.active .step-name {
+      color: var(--gold);
+    }
+
+    .step.done .step-num {
+      border-color: var(--jade);
+      background: var(--jade-pale);
+      color: var(--jade-light);
+    }
+
+    .step.done .step-name {
+      color: rgba(245, 238, 216, 0.5);
+    }
+
+    .step-line {
+      width: 40px;
+      height: 1px;
+      background: rgba(245, 238, 216, 0.12);
+      margin: 0 4px;
+    }
+
+    /* -- Panel / form area  -- */
+    .panel {
+      background: var(--mist);
+      border: 1px solid var(--border-parchment);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      margin-bottom: 20px;
+    }
+
+    .panel-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--parchment);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .panel-title::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border-parchment);
+    }
+
+    /* -- Inputs  -- */
+    .form-group {
+      margin-bottom: 18px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(245, 238, 216, 0.45);
+      margin-bottom: 8px;
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(245, 238, 216, 0.15);
+      border-radius: var(--radius);
+      color: var(--parchment);
+      font-family: var(--font-body);
+      font-size: 14px;
+      padding: 11px 14px;
+      transition: border-color 0.2s;
+      outline: none;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .form-input::placeholder {
+      color: rgba(245, 238, 216, 0.25);
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      border-color: var(--gold);
+      background: rgba(0, 0, 0, 0.35);
+    }
+
+    .form-select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='rgba(245,238,216,0.4)' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+
+    .form-select option {
+      background: #2a1f2e;
+      color: var(--parchment);
+    }
+
+    /* -- Payment method selector  -- */
+    .pay-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 8px;
+    }
+
+    .pay-option {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid rgba(245, 238, 216, 0.12);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-size: 12px;
+      color: rgba(245, 238, 216, 0.5);
+      text-align: center;
+      font-family: var(--font-body);
+    }
+
+    .pay-option:hover {
+      border-color: rgba(245, 238, 216, 0.3);
+      color: var(--parchment);
+    }
+
+    .pay-option.selected {
+      border-color: var(--gold);
+      background: var(--gold-pale);
+      color: var(--gold-light);
+    }
+
+    /* -- Summary box  -- */
+    .summary {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 20px;
+    }
+
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding: 6px 0;
+      font-size: 13px;
+    }
+
+    .summary-row:not(:last-child) {
+      border-bottom: 1px solid rgba(245, 238, 216, 0.07);
+    }
+
+    .summary-label {
+      color: rgba(245, 238, 216, 0.45);
+    }
+
+    .summary-value {
+      color: var(--parchment);
+      font-weight: 400;
+    }
+
+    .summary-seats {
+      text-align: right;
+      max-width: 60%;
+      white-space: normal;
+    }
+
+    .summary-total {
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-gold) !important;
+      font-family: var(--font-display);
+      font-size: 20px;
+    }
+
+    .summary-total .summary-value {
+      color: var(--gold-light);
+    }
+
+    .booking-total-panel {
+      margin-top: 16px;
+    }
+
+    .booking-total-panel .summary {
+      padding: 16px;
+    }
+
+    /* -- Buttons  -- */
+    .btn {
+      font-family: var(--font-body);
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 12px 32px;
+      border-radius: var(--radius);
+      border: 1px solid;
+      cursor: pointer;
+      transition: all 0.25s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 400;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #b8341f, #c0392b, #a82920);
+      border-color: rgba(200, 80, 60, 0.5);
+      color: var(--parchment);
+      box-shadow: 0 4px 20px rgba(192, 57, 43, 0.25);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #c8411f, #d44030, #b83020);
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(192, 57, 43, 0.4);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #b89040, #c9a84c, #a87e30);
+      border-color: rgba(201, 168, 76, 0.5);
+      color: var(--ink);
+      box-shadow: 0 4px 20px rgba(201, 168, 76, 0.2);
+      font-weight: 500;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(201, 168, 76, 0.35);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: rgba(245, 238, 216, 0.2);
+      color: rgba(245, 238, 216, 0.5);
+    }
+
+    .btn-ghost:hover {
+      border-color: rgba(245, 238, 216, 0.4);
+      color: var(--parchment);
+      background: var(--mist);
+    }
+
+    .btn-jade {
+      background: linear-gradient(135deg, #276648, #2d7a5a, #1f5a40);
+      border-color: rgba(45, 122, 90, 0.5);
+      color: var(--parchment);
+      box-shadow: 0 4px 20px rgba(45, 122, 90, 0.2);
+    }
+
+    .btn-jade:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(45, 122, 90, 0.35);
+    }
+
+    .btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      justify-content: flex-end;
+      margin-top: 24px;
+      flex-wrap: wrap;
+    }
+
+    /* -- Confirmation  -- */
+    .confirmation {
+      text-align: center;
+      padding: 48px 24px;
+    }
+
+    .confirm-seal {
+      width: 80px;
+      height: 80px;
+      border: 2px solid var(--jade-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 24px;
+      position: relative;
+    }
+
+    .confirm-seal::before {
+      content: '';
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      border: 1px solid rgba(61, 168, 116, 0.3);
+    }
+
+    .confirm-icon {
+      font-size: 32px;
+      line-height: 1;
+    }
+
+    .confirm-title {
+      font-family: var(--font-display);
+      font-size: 32px;
+      font-weight: 400;
+      color: var(--parchment);
+      margin-bottom: 6px;
+      letter-spacing: 1px;
+    }
+
+    .confirm-subtitle {
+      font-size: 12px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--jade-light);
+      margin-bottom: 32px;
+      font-weight: 300;
+    }
+
+    .ticket-stub {
+      max-width: 420px;
+      margin: 0 auto 32px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      position: relative;
+    }
+
+    .ticket-stub::before,
+    .ticket-stub::after {
+      content: '';
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      background: var(--ink);
+      border-radius: 50%;
+      top: 50%;
+      transform: translateY(-50%);
+    }
+
+    .ticket-stub::before {
+      left: -10px;
+    }
+
+    .ticket-stub::after {
+      right: -10px;
+    }
+
+    .ticket-id {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 300;
+      color: var(--gold);
+      letter-spacing: 4px;
+      margin-bottom: 16px;
+      font-style: italic;
+    }
+
+    .ticket-dashes {
+      border-top: 2px dashed rgba(245, 238, 216, 0.1);
+      margin: 16px 0;
+    }
+
+    /* -- Cancel screen  -- */
+    .cancel-info {
+      background: var(--vermillion-glow);
+      border: 1px solid rgba(192, 57, 43, 0.25);
+      border-radius: var(--radius-md);
+      padding: 16px 20px;
+      margin-bottom: 20px;
+      font-size: 13px;
+      color: #e88888;
+    }
+
+    /* -- Notification / toast  -- */
+    .toast {
+      position: fixed;
+      bottom: 28px;
+      right: 28px;
+      background: rgba(30, 20, 28, 0.95);
+      border: 1px solid;
+      border-radius: var(--radius-md);
+      padding: 14px 20px;
+      font-size: 13px;
+      max-width: 300px;
+      animation: toastIn 0.3s ease;
+      z-index: 1000;
+      backdrop-filter: blur(12px);
+    }
+
+    .toast.success {
+      border-color: var(--jade);
+      color: var(--jade-light);
+    }
+
+    .toast.error {
+      border-color: var(--vermillion);
+      color: #e88080;
+    }
+
+    @keyframes toastIn {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* -- Responsive  -- */
+    @media (max-width: 640px) {
+      .header-title {
+        font-size: 30px;
+      }
+
+      :root {
+        --seat-size: 26px;
+        --seat-gap: 4px;
+      }
+
+      .stepper {
+        gap: 0;
+      }
+
+      .step-name {
+        display: none;
+      }
+
+      .step-line {
+        width: 20px;
+      }
+    }
+
+    /* -- Divider  -- */
+    .ornament-divider {
+      text-align: center;
+      margin: 28px 0;
+      position: relative;
+      color: rgba(201, 168, 76, 0.4);
+      font-size: 16px;
+      letter-spacing: 8px;
+    }
+
+    .ornament-divider::before,
+    .ornament-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: calc(50% - 40px);
+      height: 1px;
+      background: linear-gradient(to right, transparent, var(--border-gold));
+    }
+
+    .ornament-divider::before {
+      left: 0;
+    }
+
+    .ornament-divider::after {
+      right: 0;
+      background: linear-gradient(to left, transparent, var(--border-gold));
+    }
+
+    /* Form columns */
+    .form-cols {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    @media (max-width: 500px) {
+      .form-cols {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .text-muted {
+      color: rgba(245, 238, 216, 0.35);
+      font-size: 12px;
+    }
+
+    .selected-screening-info {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: var(--radius);
+      padding: 14px 18px;
+      margin-bottom: 24px;
+      border-left: 3px solid var(--vermillion);
+    }
+
+    .sel-movie {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 400;
+      color: var(--parchment);
+      margin-bottom: 4px;
+    }
+
+    .sel-meta {
+      font-size: 12px;
+      color: rgba(245, 238, 216, 0.45);
+      letter-spacing: 0.5px;
+    }
+
+    .sel-meta span {
+      color: var(--gold);
+      margin: 0 6px;
+      opacity: 0.5;
+    }
+
+    /* Alert */
+    .alert {
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+
+    .alert-jade {
+      background: var(--jade-pale);
+      border: 1px solid rgba(45, 122, 90, 0.3);
+      color: var(--jade-light);
+    }
+
+    .cancellation-ticket-card {
+      background: rgba(0, 0, 0, 0.2);
+      border: 1px solid var(--border-gold);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      margin: 16px 0 24px;
+    }
+
+    .loading {
+      text-align: center;
+      padding: 40px;
+      color: rgba(245, 238, 216, 0.3);
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+  </style>
+</head>
+
+<body>
+  <div id="app">
+
+    <!-- Header -->
+    <header>
+      <div class="header-ornament">&#9672; Cinema Booking System &#9672;</div>
+      <h1 class="header-title">Starhouse <span>Cinema</span></h1>
+      <p class="header-subtitle">House of Moving Pictures</p>
+    </header>
+
+    <!-- Nav -->
+    <nav class="nav">
+      <button class="nav-btn active" onclick="switchTab('screenings')">Screenings</button>
+      <button class="nav-btn" onclick="switchTab('booking')">Book a Seat</button>
+      <button class="nav-btn" onclick="switchTab('cancel')">Cancel Ticket</button>
+      <button class="nav-btn" onclick="switchTab('lookup')">My Ticket</button>
+    </nav>
+
+    <!-- Main -->
+    <div class="main">
+
+      <!-- -- Screen: Screenings  -- -->
+      <section id="screen-screenings" class="screen active">
+        <div class="section-label">Upcoming Screenings</div>
+        <div class="screening-grid" id="screening-grid">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- -- Screen: Booking flow  -- -->
+      <section id="screen-booking" class="screen">
+
+        <!-- Stepper -->
+        <div class="stepper">
+          <div class="step active" id="step-1">
+            <div class="step-num">1</div>
+            <div class="step-name">Select</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-2">
+            <div class="step-num">2</div>
+            <div class="step-name">Seat</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-3">
+            <div class="step-num">3</div>
+            <div class="step-name">Details</div>
+          </div>
+          <div class="step-line"></div>
+          <div class="step" id="step-4">
+            <div class="step-num">4</div>
+            <div class="step-name">Confirm</div>
+          </div>
+        </div>
+
+        <!-- Step 1: Choose screening -->
+        <div id="booking-step-1">
+          <div class="section-label">Choose a Screening</div>
+          <div class="screening-grid" id="booking-screening-grid"></div>
+        </div>
+
+        <!-- Step 2: Seat map -->
+        <div id="booking-step-2" style="display:none">
+          <div id="sel-screening-info-2" class="selected-screening-info"></div>
+
+          <div class="seat-map-wrapper">
+            <div class="screen-banner">
+              <div class="screen-bar"></div>
+            </div>
+            <div class="seat-grid" id="seat-grid"></div>
+            <div class="seat-legend">
+              <div class="legend-item">
+                <div class="legend-dot" style="background:rgba(245,238,216,0.06);border-color:rgba(245,238,216,0.2)">
+                </div>
+                Available
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:rgba(201,168,76,0.2);border-color:var(--gold)"></div>
+                Selected
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:rgba(192,57,43,0.15);border-color:rgba(192,57,43,0.35)"></div>
+                Taken
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:rgba(30,42,74,0.5);border-color:rgba(62,80,128,0.5)"></div>
+                VIP
+              </div>
+              <div class="legend-item">
+                <div class="legend-dot" style="background:rgba(45,122,90,0.1);border-color:rgba(45,122,90,0.5)"></div>
+                Accessible
+              </div>
+            </div>
+          </div>
+
+          <div class="panel booking-total-panel">
+            <div class="panel-title">Selection Total</div>
+            <div class="summary" id="booking-total-2">
+              <div class="summary-row"><span class="summary-label">Seats</span><span class="summary-value summary-seats">None</span></div>
+              <div class="summary-row"><span class="summary-label">Quantity</span><span class="summary-value">0</span></div>
+              <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value">0 VND</span></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="goBookingStep(1)"> Back</button>
+            <button class="btn btn-primary" id="btn-next-2" onclick="goBookingStep(3)" disabled>Continue </button>
+          </div>
+        </div>
+
+        <!-- Step 3: Customer details & payment -->
+        <div id="booking-step-3" style="display:none">
+          <div id="sel-screening-info-3" class="selected-screening-info"></div>
+
+          <div class="panel">
+            <div class="panel-title">Your Details</div>
+            <div class="form-cols">
+              <div class="form-group">
+                <label class="form-label">Full Name</label>
+                <input type="text" class="form-input" id="cust-name" placeholder="Nguyn Vn An">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Phone Number</label>
+                <input type="tel" class="form-input" id="cust-phone" placeholder="0901234567">
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Email Address</label>
+              <input type="email" class="form-input" id="cust-email" placeholder="your@email.com">
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-title">Payment Method</div>
+            <div class="pay-options">
+              <div class="pay-option selected" onclick="selectPayment(this,'Cash')">Cash</div>
+              <div class="pay-option" onclick="selectPayment(this,'Credit Card')">Credit Card</div>
+              <div class="pay-option" onclick="selectPayment(this,'Debit Card')">Debit Card</div>
+              <div class="pay-option" onclick="selectPayment(this,'E-Wallet')">E-Wallet</div>
+              <div class="pay-option" onclick="selectPayment(this,'Online')">Online Transfer</div>
+            </div>
+          </div>
+
+          <div class="panel booking-total-panel">
+            <div class="panel-title">Booking Total</div>
+            <div class="summary" id="booking-total-3">
+              <div class="summary-row"><span class="summary-label">Seats</span><span class="summary-value summary-seats">None</span></div>
+              <div class="summary-row"><span class="summary-label">Quantity</span><span class="summary-value">0</span></div>
+              <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value">0 VND</span></div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn btn-ghost" onclick="goBookingStep(2)"> Back</button>
+            <button class="btn btn-primary" onclick="goBookingStep(4)">Review Booking </button>
+          </div>
+        </div>
+
+        <!-- Step 4: Confirmation review -->
+        <div id="booking-step-4" style="display:none">
+          <div class="panel">
+            <div class="panel-title">Review Your Booking</div>
+            <div class="summary" id="booking-summary"></div>
+            <div class="btn-row">
+              <button class="btn btn-ghost" onclick="goBookingStep(3)"> Edit</button>
+              <button class="btn btn-gold" onclick="confirmBooking()"> Confirm Booking</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 5: Success -->
+        <div id="booking-step-5" style="display:none">
+          <div class="confirmation">
+            <div class="confirm-seal">
+              <div class="confirm-icon">&#10004;</div>
+            </div>
+            <h2 class="confirm-title">Booking Confirmed</h2>
+            <p class="confirm-subtitle">Your passage has been reserved</p>
+
+            <div class="ticket-stub" id="ticket-stub-display"></div>
+
+            <button class="btn btn-ghost" onclick="switchTab('screenings')"> Back to Screenings</button>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- -- Screen: Cancel  -- -->
+      <section id="screen-cancel" class="screen">
+        <div class="section-label">Cancel a Ticket</div>
+
+        <div class="panel" style="max-width:500px;margin:0 auto">
+          <div class="panel-title">Find Your Ticket</div>
+          <div class="form-group">
+            <label class="form-label">Ticket ID</label>
+            <input type="number" class="form-input" id="cancel-ticket-id" placeholder="e.g. 7" min="1">
+          </div>
+          <div class="btn-row" style="justify-content:flex-start;margin-top:0">
+            <button class="btn btn-primary" onclick="lookupCancelTicket()">Look Up </button>
+          </div>
+        </div>
+
+        <div id="cancel-result" style="display:none;max-width:500px;margin:16px auto 0">
+          <div class="panel">
+            <div class="panel-title">Ticket Found</div>
+            <div class="cancellation-ticket-card" id="cancel-ticket-details"></div>
+            <div class="cancel-info">
+              This action cannot be undone. The refund amount will be returned in Cash.
+            </div>
+            <div class="btn-row">
+              <button class="btn btn-ghost"
+                onclick="document.getElementById('cancel-result').style.display='none'">Back</button>
+              <button class="btn btn-primary" id="btn-confirm-cancel" onclick="doCancel()">Cancel Ticket &
+                Refund</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- -- Screen: Lookup  -- -->
+      <section id="screen-lookup" class="screen">
+        <div class="section-label">My Ticket</div>
+
+        <div class="panel" style="max-width:500px;margin:0 auto">
+          <div class="panel-title">Look Up by ID</div>
+          <div class="form-group">
+            <label class="form-label">Ticket ID</label>
+            <input type="number" class="form-input" id="lookup-ticket-id" placeholder="e.g. 3" min="1">
+          </div>
+          <div class="btn-row" style="justify-content:flex-start;margin-top:0">
+            <button class="btn btn-ghost" onclick="lookupTicket()">Search </button>
+          </div>
+        </div>
+
+        <div id="lookup-result" style="display:none;max-width:500px;margin:16px auto 0">
+          <div class="panel">
+            <div class="panel-title">Ticket Details</div>
+            <div id="lookup-ticket-details"></div>
+          </div>
+        </div>
+      </section>
+
+      </div>
+  </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Toast container -->
+  <div id="toast-container"></div>
+
+  <script src="/static/app.js"></script>
+</body>
+
+</html>

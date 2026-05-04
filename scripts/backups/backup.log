@@ -1,0 +1,15 @@
+[2026-05-05 02:01:22] Backup directory : scripts/backups
+[2026-05-05 02:01:22] Target file      : scripts/backups/cinema_db_20260505_020122.sql.gz
+[2026-05-05 02:01:22] Database         : cinema_db @ localhost:3306
+[2026-05-05 02:01:22] Starting mysqldump...
+[2026-05-05 02:01:23] Dump complete.
+[2026-05-05 02:02:12] Backup directory : scripts/backups
+[2026-05-05 02:02:12] Target file      : scripts/backups/cinema_db_20260505_020212.sql.gz
+[2026-05-05 02:02:12] Database         : cinema_db @ localhost:3306
+[2026-05-05 02:02:12] Starting mysqldump...
+[2026-05-05 02:02:12] Dump complete.
+[2026-05-05 02:02:12] Latest backup copied (symlink failed) → scripts/backups/cinema_db_latest.sql.gz
+[2026-05-05 02:02:13] Backup size      : 12K
+[2026-05-05 02:02:13] Removing backups older than 30 days...
+[2026-05-05 02:02:13] Deleted 0 old backup(s).
+[2026-05-05 02:02:13] Backup finished successfully.
